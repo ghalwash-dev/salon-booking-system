@@ -5,6 +5,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 
+const VARIANTS = require('./variants.js');
+const V = VARIANTS[process.env.VARIANT || 'default'] || null;
+const SALON = V ? V.name : 'صالون أصل الهيبة';
 const PROD = process.env.NODE_ENV === 'production';
 const DEMO_MODE = process.env.DEMO_MODE ? process.env.DEMO_MODE === '1' : !PROD;
 const PORT = process.env.PORT || 3000;
@@ -75,31 +78,57 @@ for (const col of ['price_final REAL', 'discount_code TEXT']) {
 // seed once
 if (db.prepare('SELECT COUNT(*) c FROM services').get().c === 0) {
   const insS = db.prepare('INSERT INTO services(name,category,price,duration_min) VALUES (?,?,?,?)');
-  [['حلاقة شعر','شعر',45,30],['شعر + دقن','شعر',65,60],['غسيل وتصفيف','شعر',35,20],
+  (V ? V.services : [['حلاقة شعر','شعر',45,30],['شعر + دقن','شعر',65,60],['غسيل وتصفيف','شعر',35,20],
    ['تحديد دقن','لحية',25,15],['حلاقة دقن كاملة','لحية',39,30],['عناية بالدقن (فوطة حارة)','لحية',50,30],
    ['حلاقة أطفال','أطفال',35,30],
-   ['تنظيف بشرة','عناية',50,30],['باقة العناية المتكاملة','عناية',150,75]].forEach(r => insS.run(...r));
+   ['تنظيف بشرة','عناية',50,30],['باقة العناية المتكاملة','عناية',150,75]]).forEach(r => insS.run(...r));
   const insSet = db.prepare('INSERT INTO settings(key,value) VALUES (?,?)');
   [['deposit_percent','20'],['cancel_hours','3'],
    ['policy_text','عربون 20% عند الحجز (محاكاة). الإلغاء مجاني حتى 3 ساعات قبل الموعد، وبعدها لا يُرد العربون.'],
    ['whatsapp_number',''],['instagram_url',''],['maps_url',''],
    ['pay_provider',''],['pay_key',''],['sms_provider',''],['sms_key','']].forEach(r => insSet.run(r[0], r[1]));
   const insB = db.prepare('INSERT INTO barbers(name) VALUES (?)');
-  ['أبو فهد','محمود','أبو تركي'].forEach(n => insB.run(n));
+  (V ? V.staffNames : ['أبو فهد','محمود','أبو تركي']).forEach(n => insB.run(n));
   const insU = db.prepare('INSERT INTO users(username,passhash,role,barber_id) VALUES (?,?,?,?)');
   // STAFF_SEED env: "user:barber_id:password,user:barber_id:password" (demo defaults outside production)
-  const staffSeed = process.env.STAFF_SEED || (PROD ? '' : 'fahad:1:barber-demo-1,mahmoud:2:barber-demo-2,turki:3:barber-demo-3');
+  const staffSeed = process.env.STAFF_SEED || ((PROD || V) ? '' : 'fahad:1:barber-demo-1,mahmoud:2:barber-demo-2,turki:3:barber-demo-3');
   for (const e of staffSeed.split(',')) {
     const [un, bid, pw] = e.split(':');
     if (un && bid && pw) insU.run(un.trim().toLowerCase(), hashPass(pw), 'barber', Number(bid));
   }
   const insH = db.prepare('INSERT INTO hours(weekday,open_min,close_min,closed) VALUES (?,?,?,?)');
   for (let d = 0; d <= 6; d++) {
-    if (d === 5) insH.run(d, 16*60, 22*60, 0);       // Friday 16:00-22:00
+    if (V) insH.run(d, V.hours[d][0], V.hours[d][1], 0);
+    else if (d === 5) insH.run(d, 16*60, 22*60, 0);       // Friday 16:00-22:00
     else insH.run(d, 10*60, 22*60, 0);               // Sat-Thu 10:00-22:00
   }
 }
 
+function brand(html, name) {
+  const t = V.theme, w = V.staffWord, esc = x => String(x).replace(/"/g, '&quot;');
+  const url = process.env.PUBLIC_URL || '';
+  const hrs = V.hours[0], f = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h >= 12 && h < 24 ? ' م' : ' ص'); };
+  const trust = [['كل الأيام', f(hrs[0]) + ' إلى ' + f(hrs[1])], [V.city, 'الموقع'], ['الدفع في الصالون', 'بدون دفع مسبق'], ['إلغاء مجاني', 'قبل الموعد بـ3 ساعات']].map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('');
+  html = html.replace(/<div class="trust" id="trust"><\/div>/, '<div class="trust" id="trust">' + trust + '</div>')
+    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + '</script></head>')
+    .replace('</style>', '</style>').replace('<div class="hero-bg"></div>', '<div class="hero-bg" style="background-image:url(' + (V.hero || '') + ')"></div>');
+  html = html.replace(/صالون أصل الهيبة - جدة \(نموذج تجريبي\)/g, V.name + ' - ' + V.city + ' (نموذج تجريبي)')
+    .replace(/<title>[^<]*<\/title>/, '<title>' + (name === 'index.html' ? V.title : V.name) + '</title>')
+    .replace(/(<meta name="description" content=")[^"]*/, '$1' + esc(V.desc))
+    .replace(/(<meta property="og:description" content=")[^"]*/, '$1' + esc(V.desc))
+    .replace(/(<meta property="og:title" content=")[^"]*/, '$1' + esc(V.name + ' | حجز مواعيد'))
+    .replace(/<link rel="canonical"[^>]*>/, url ? '<link rel="canonical" href="' + url + '/">' : '')
+    .replace(/"@type":"BarberShop","name":"[^"]*","address":\{"@type":"PostalAddress","addressLocality":"[^"]*"/, '"@type":"' + V.schema + '","name":"' + V.name + ' (نموذج تجريبي)","address":{"@type":"PostalAddress","addressLocality":"' + V.city + '"')
+    .replace(/<p>جدة · حلاقة رجالية[^<]*<\/p>/, '<p>' + V.tagline + '</p>')
+    .replace(/<h1>صالون أصل الهيبة<\/h1>/, '<h1>' + V.name + '</h1>')
+    .replace(/صالون أصل الهيبة/g, V.name)
+    .replace(/اختر الحلاق/g, 'اختر ' + w).replace(/لتغيير الحلاق/g, 'لتغيير ' + w).replace(/>حلاق</g, '>' + V.staffLabel + '<')
+    .replace(/والحلاق/g, 'و' + w).replace(/وحلاق /g, 'و' + V.staffLabel + ' ').replace(/حلاقتك/g, 'موعدك').replace(/color:#111/g, 'color:var(--on)')
+    .replace(/:root\{[^}]*\}/, ':root{--bg:' + t.bg + ';--card:' + t.card + ';--gold:' + t.gold + ';--txt:' + t.txt + ';--mut:' + t.mut + ';--on:' + t.on + ';--line:' + t.line + ';--input:' + t.input + '}')
+    .replace(/#2a2e33|#333\b|#444\b/g, 'var(--line)').replace(/#121417/g, 'var(--input)')
+    .replace(/<\/style>/, 'header{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--gold) 16%,transparent),transparent 60%),var(--bg)!important;border-bottom-color:var(--line)!important}.card{background:var(--card)!important}</style>');
+  return html;
+}
 const SLOT = 30; // minutes
 const pad = n => String(n).padStart(2,'0');
 const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
@@ -199,7 +228,7 @@ const tokens = new Map(); // token -> {role, barber_id, username}
 const smsLog = []; // simulated SMS outbox (labeled simulated)
 function fakeSms(phone, text) { smsLog.push({ to: phone, text, at: new Date().toISOString(), simulated: true }); }
 
-const MIME = { '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.svg':'image/svg+xml', '.xml':'application/xml' };
+const MIME = { '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.xml':'application/xml' };
 
 function send(res, code, obj, headers={}) {
   const body = typeof obj === 'string' ? obj : JSON.stringify(obj);
@@ -220,7 +249,7 @@ const server = http.createServer(async (req, res) => {
   try {
     // ---------- API ----------
     if (u.pathname === '/api/services' && req.method === 'GET') {
-      return send(res, 200, db.prepare('SELECT id,name,category,price,duration_min FROM services WHERE active=1 ORDER BY id').all());
+      return send(res, 200, db.prepare("SELECT id,name,category,price,duration_min FROM services WHERE active=1 AND category!='__combo' ORDER BY id").all());
     }
     if (u.pathname === '/api/barbers' && req.method === 'GET') {
       return send(res, 200, db.prepare('SELECT id,name FROM barbers WHERE active=1 ORDER BY id').all());
@@ -246,6 +275,33 @@ const server = http.createServer(async (req, res) => {
           open: h && !h.closed ? toHM(h.open_min) : null, close: h && !h.closed ? toHM(h.close_min) : null });
       }
       return send(res, 200, days);
+    }
+    if (u.pathname === '/api/combo' && req.method === 'POST') {
+      const b = await readBody(req);
+      const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(Number))].filter(Boolean).slice(0, 6);
+      const rows = ids.map(i => db.prepare("SELECT * FROM services WHERE id=? AND active=1 AND category!='__combo'").get(i));
+      if (!ids.length || rows.some(r => !r)) return send(res, 400, { error: 'خدمة غير صالحة' });
+      if (rows.length === 1) return send(res, 200, rows[0]);
+      const name = rows.map(r => r.name).join(' + ').slice(0, 120);
+      const price = Math.round(rows.reduce((a, r) => a + r.price, 0) * 100) / 100, dur = rows.reduce((a, r) => a + r.duration_min, 0);
+      let c = db.prepare("SELECT * FROM services WHERE category='__combo' AND name=? AND price=? AND duration_min=?").get(name, price, dur);
+      if (!c) { const r = db.prepare("INSERT INTO services(name,category,price,duration_min) VALUES (?,?,?,?)").run(name, '__combo', price, dur); c = db.prepare('SELECT * FROM services WHERE id=?').get(r.lastInsertRowid); }
+      return send(res, 200, { id: c.id, name: c.name, category: 'باقة', price: c.price, duration_min: c.duration_min });
+    }
+    if (u.pathname === '/api/next' && req.method === 'GET') {
+      const serviceId = Number(u.searchParams.get('serviceId')) || null;
+      const t = todayLocal();
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(t, i);
+        for (const b of db.prepare('SELECT * FROM barbers WHERE active=1 ORDER BY id').all()) {
+          const { slots, closed } = daySlots(d, serviceId, b.id);
+          if (closed) continue;
+          const taken = new Set(db.prepare("SELECT time FROM bookings WHERE barber_id=? AND date=? AND status='active'").all(b.id, d).map(r => r.time));
+          const free = slots.filter(x => !taken.has(x));
+          if (free.length) return send(res, 200, { date: d, time: free[0], barberId: b.id, barberName: b.name });
+        }
+      }
+      return send(res, 200, {});
     }
     if (u.pathname === '/api/availability' && req.method === 'GET') {
       const date = u.searchParams.get('date'); const barberId = Number(u.searchParams.get('barberId'));
@@ -286,7 +342,7 @@ const server = http.createServer(async (req, res) => {
         if (String(e).includes('UNIQUE')) return send(res, 409, { error: 'المعاد اتحجز للتو، اختر معاد تاني' });
         throw e;
       }
-      fakeSms(phone, `تم تأكيد حجزك في صالون أصل الهيبة يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. للإلغاء: /cancel (رسالة تجريبية محاكاة)`);
+      fakeSms(phone, `تم تأكيد حجزك في ${SALON} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. للإلغاء: /cancel (رسالة تجريبية محاكاة)`);
       const waNum = getSetting('whatsapp_number');
       const waText = encodeURIComponent(`حجز جديد: ${s.name} مع ${br.name} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. الاسم: ${name}`);
       return send(res, 201, { ref, service: s.name, barber: br.name, date: b.date, time: b.time, price: finalPrice, listPrice: s.price, discountCode: usedCode,
@@ -319,7 +375,7 @@ const server = http.createServer(async (req, res) => {
       if (!bk) return send(res, 404, { error: 'الحجز غير موجود' });
       const dt = bk.date.replace(/-/g,'') + 'T' + bk.time.replace(':','') + '00';
       const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AslAlHaiba//Demo//AR','BEGIN:VEVENT',
-        'UID:' + bk.ref + '@demo.invalid', 'DTSTART:' + dt, 'SUMMARY:' + bk.service + ' - ' + bk.barber + ' | صالون أصل الهيبة',
+        'UID:' + bk.ref + '@demo.invalid', 'DTSTART:' + dt, 'SUMMARY:' + bk.service + ' - ' + bk.barber + ' | ' + SALON,
         'LOCATION:جدة', 'DESCRIPTION:رقم الحجز ' + bk.ref, 'END:VEVENT','END:VCALENDAR'].join('\r\n');
       res.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'attachment; filename="' + bk.ref + '.ics"' });
       return res.end(ics);
@@ -333,10 +389,10 @@ const server = http.createServer(async (req, res) => {
       if (!phone || phone !== bk.phone) return send(res, 403, { error: 'رقم الجوال غير مطابق للحجز' });
       if (bk.status === 'canceled') return send(res, 200, { ok: true, already: true });
       db.prepare("UPDATE bookings SET status='canceled' WHERE ref=?").run(bk.ref);
-      fakeSms(bk.phone, `تم إلغاء حجزك ${bk.ref} في صالون أصل الهيبة (رسالة تجريبية محاكاة)`);
+      fakeSms(bk.phone, `تم إلغاء حجزك ${bk.ref} في ${SALON} (رسالة تجريبية محاكاة)`);
       const wl = db.prepare("SELECT * FROM waitlist WHERE date=? AND status='waiting'").all(bk.date);
       for (const w of wl) {
-        fakeSms(w.phone, `اتاح معاد يوم ${bk.date} في صالون أصل الهيبة، احجز قبل ما يتاخد (رسالة تجريبية محاكاة)`);
+        fakeSms(w.phone, `اتاح معاد يوم ${bk.date} في ${SALON}، احجز قبل ما يتاخد (رسالة تجريبية محاكاة)`);
         db.prepare("UPDATE waitlist SET status='notified' WHERE id=?").run(w.id);
       }
       return send(res, 200, { ok: true, sms: { simulated: true }, waitlistNotified: wl.length });
@@ -548,6 +604,10 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(__dirname, 'public', path.normalize(p).replace(/^(\.\.[\/\\])+/, ''));
     if (!file.startsWith(path.join(__dirname,'public')) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       return send(res, 404, '<h1>404</h1>', { 'Content-Type': 'text/html; charset=utf-8' });
+    }
+    if (V && path.extname(file) === '.html') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', ...SEC_HEADERS });
+      return res.end(brand(fs.readFileSync(file, 'utf8'), path.basename(file)));
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', ...SEC_HEADERS });
     fs.createReadStream(file).pipe(res);

@@ -2,7 +2,7 @@ FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json ./
-COPY server.js ./
+COPY server.js variants.js ./
 COPY public ./public
 RUN addgroup -S app && adduser -S app -G app \
   && mkdir -p /data && chown -R app:app /data /app

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: salon-lamsa
+    runtime: docker
+    plan: free
+    envVars:
+      - {key: VARIANT, value: women}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: NODE_ENV, value: production}
+      - {key: ADMIN_PASSWORD, generateValue: true}
+  - type: web
+    name: salon-bareeq
+    runtime: docker
+    plan: free
+    envVars:
+      - {key: VARIANT, value: nails}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: NODE_ENV, value: production}
+      - {key: ADMIN_PASSWORD, generateValue: true}
+  - type: web
+    name: salon-miqass
+    runtime: docker
+    plan: free
+    envVars:
+      - {key: VARIANT, value: barber2}
+      - {key: DEMO_MODE, value: "1"}
+      - {key: NODE_ENV, value: production}
+      - {key: ADMIN_PASSWORD, generateValue: true}
