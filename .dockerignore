@@ -1,0 +1,8 @@
+node_modules
+*.db
+.env
+.git
+test
+downloads
+*.png
+!public/*.png

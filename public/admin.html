@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | صالون أصل الهيبة</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="/manifest.json">
+<style>
+*{box-sizing:border-box}
+body{background:#0b0d0f;color:#eee;font-family:'Segoe UI',Tahoma,Arial,sans-serif;margin:0;padding-bottom:60px;overflow-x:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#121517;border-bottom:1px solid #23272c;position:sticky;top:0;z-index:5;flex-wrap:wrap;gap:8px}
+.topbar h1{color:#c9a24b;font-size:18px;margin:0}
+.mut{color:#9aa0a6;font-size:13px}.err{color:#ff7b7b;min-height:20px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}
+.tabs button{background:#121517;color:#eee;border:1px solid #2a2e33;border-radius:20px;padding:9px 18px;min-height:44px;cursor:pointer;font-size:14px}
+.tabs button.on{background:#c9a24b;color:#111;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kpi{background:linear-gradient(160deg,#171b1f,#121517);border:1px solid #262b31;border-radius:14px;padding:14px}
+.kpi .v{font-size:24px;font-weight:800;color:#c9a24b;margin-top:4px}
+.kpi .l{color:#9aa0a6;font-size:12px}
+.panel{background:#121517;border:1px solid #23272c;border-radius:14px;padding:16px;margin:12px 0}
+.panel h2{color:#c9a24b;font-size:15px;margin:0 0 10px}
+input,select,textarea{padding:10px;border-radius:8px;border:1px solid #333;background:#0e1113;color:#eee;margin:4px;font-size:16px}
+button{background:#c9a24b;color:#111;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin:4px;min-height:40px}
+button.red{background:#5a2222;color:#ffb3b3}button.ghost{background:none;border:1px solid #444;color:#9aa0a6}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #c9a24b;outline-offset:2px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #23272c;padding:8px 9px;text-align:right;white-space:nowrap}
+th{color:#c9a24b;background:#16191d}
+canvas{width:100%;height:170px}
+.badge{padding:3px 10px;border-radius:12px;font-size:12px}
+.b-ok{background:#12281a;color:#7bd88f}.b-no{background:#2b1616;color:#ff9b9b}.b-w{background:#2b2416;color:#ffd88f}.b-d{background:#12202b;color:#8fc7ff}
+#login{max-width:400px;margin:70px auto;background:#121517;border:1px solid #23272c;border-radius:16px;padding:28px}
+#login input{width:100%;box-sizing:border-box}
+#panel{display:none}.tabpage{display:none}.tabpage.on{display:block}
+a{color:#c9a24b}
+.off{color:#ff9b9b;font-weight:700}
+</style></head>
+<body>
+<div class="topbar"><h1>لوحة تحكم الصالون</h1><span class="mut" id="demo-badge">نسخة تجريبية · </span><span class="mut" id="who"></span></div>
+<div id="login">
+<h2 style="color:#c9a24b;margin-top:0">الدخول</h2>
+<div class="tabs" style="padding:0 0 10px">
+<button id="lt-owner" class="on">مالك</button><button id="lt-staff">موظف</button>
+</div>
+<div id="lg-owner"><input id="pass" type="password" placeholder="كلمة سر المالك"></div>
+<div id="lg-staff" style="display:none">
+<input id="s-user" placeholder="اسم المستخدم" dir="ltr">
+<input id="s-pass" type="password" placeholder="كلمة السر">
+</div>
+<button id="login-btn" style="width:100%">دخول</button>
+<div class="err" id="login-err"></div>
+</div>
+<div id="panel">
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+<div class="tabpage on" data-tab="dash">
+<div class="kpis" id="kpis"></div>
+<div class="panel"><h2>الحجوزات - آخر 7 أيام</h2><canvas id="chart" width="900" height="170"></canvas></div>
+</div>
+<div class="tabpage" data-tab="bookings">
+<div class="panel"><h2>الحجوزات</h2><div class="tablewrap">
+<table id="bookings"><thead><tr><th>الحجز</th><th>الخدمة</th><th>الحلاق</th><th>التاريخ</th><th>الوقت</th><th>العميل</th><th>الجوال</th><th>السعر</th><th>الحالة</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><h2>قائمة الانتظار</h2><div class="tablewrap">
+<table id="waitlist"><thead><tr><th>التاريخ</th><th>الاسم</th><th>الجوال</th><th>الحالة</th><th>أضيف</th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="tabpage" data-tab="customers">
+<div class="panel"><h2>العملاء</h2><div class="tablewrap">
+<table id="customers"><thead><tr><th>الاسم</th><th>الجوال</th><th>زيارات</th><th>إجمالي الصرف</th><th>آخر زيارة</th><th>ملاحظات</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel" id="cust-detail" style="display:none"><h2>ملف العميل</h2><div id="cust-body"></div></div>
+</div>
+<div class="tabpage" data-tab="reports">
+<div class="kpis" id="rep-kpis"></div>
+<div class="panel"><h2>الإيراد لكل حلاق</h2><div class="tablewrap"><table id="rep-barber"><thead><tr><th>الحلاق</th><th>عدد الحجوزات</th><th>الإيراد</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><h2>الإيراد لكل خدمة</h2><div class="tablewrap"><table id="rep-service"><thead><tr><th>الخدمة</th><th>عدد المرات</th><th>الإيراد</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><h2>أنشط الساعات</h2><canvas id="hours-chart" width="900" height="170"></canvas></div>
+</div>
+<div class="tabpage" data-tab="team">
+<div class="panel"><h2>الخدمات</h2><div class="tablewrap">
+<table id="services"><thead><tr><th>#</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>المدة (د)</th><th>فعّالة</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><input id="s-name" placeholder="اسم خدمة جديدة">
+<select id="s-cat"><option>شعر</option><option>لحية</option><option>أطفال</option><option>عناية</option></select>
+<input id="s-price" type="number" placeholder="السعر" style="width:90px">
+<input id="s-dur" type="number" placeholder="المدة" style="width:80px">
+<button id="s-add">إضافة خدمة</button></p></div>
+<div class="panel"><h2>الحلاقون</h2><div class="tablewrap"><table id="barbers"><thead><tr><th>#</th><th>الاسم</th><th>فعّال</th></tr></thead><tbody></tbody></table></div>
+<p><input id="b-name" placeholder="اسم حلاق جديد"><button id="b-add">إضافة حلاق</button></p></div>
+<div class="panel"><h2>حسابات الموظفين</h2><div class="tablewrap"><table id="users"><thead><tr><th>المستخدم</th><th>الدور</th><th>الحلاق</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><input id="u-name" placeholder="اسم مستخدم" dir="ltr"><input id="u-pass" type="password" placeholder="كلمة سر" dir="ltr">
+<select id="u-barber"></select><button id="u-add">إنشاء حساب</button></p></div>
+<div class="panel"><h2>مواعيد كل حلاق والراحات</h2>
+<p class="mut">بدون تحديد يتبع الحلاق مواعيد المحل العامة.</p>
+<p><select id="bh-barber"></select></p>
+<div class="tablewrap"><table id="bh"><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>إجازة</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><b>راحة/استراحة:</b> <select id="br-day"></select> <input id="br-from" style="width:80px" dir="ltr" placeholder="13:00"> <input id="br-to" style="width:80px" dir="ltr" placeholder="14:00"> <button id="br-add">إضافة راحة</button></p>
+<div class="tablewrap"><table id="breaks"><thead><tr><th>الحلاق</th><th>اليوم</th><th>من</th><th>إلى</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><h2>مواعيد المحل العامة</h2><div class="tablewrap">
+<table id="hours"><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>مغلق</th><th></th></tr></thead><tbody></tbody></table></div></div>
+</div>
+<div class="tabpage" data-tab="discounts">
+<div class="panel"><h2>أكواد الخصم</h2><div class="tablewrap">
+<table id="discounts"><thead><tr><th>الكود</th><th>الخصم %</th><th>الحالة</th><th></th></tr></thead><tbody></tbody></table></div>
+<p><input id="d-code" placeholder="CODE10" dir="ltr" style="text-transform:uppercase"><input id="d-pct" type="number" placeholder="%" style="width:80px"><button id="d-add">إضافة كود</button></p></div>
+</div>
+<div class="tabpage" data-tab="settings">
+<div class="panel"><h2>روابط وقنوات</h2>
+<p class="mut">رقم واتساب المحل (بصيغة 9665xxxxxxxx): لينك التأكيد والتذكير للعميل.</p>
+<input id="set-wa" placeholder="9665xxxxxxxx" dir="ltr" style="width:220px">
+<p class="mut">رابط إنستغرام:</p><input id="set-ig" placeholder="https://instagram.com/..." dir="ltr" style="width:280px">
+<p class="mut">رابط خرائط جوجل:</p><input id="set-maps" placeholder="https://maps.google.com/..." dir="ltr" style="width:280px">
+<p><button id="set-save1">حفظ</button></p></div>
+<div class="panel"><h2>سياسة العربون والإلغاء</h2>
+<p class="mut">نسبة العربون % (تُعرض للعميل، المحاسبة محاكاة):</p><input id="set-dep" type="number" style="width:80px">
+<p class="mut">الإلغاء المجاني حتى (ساعات قبل الموعد):</p><input id="set-ch" type="number" style="width:80px">
+<p class="mut">نص السياسة:</p><textarea id="set-pol" rows="3" style="width:100%"></textarea>
+<p><button id="set-save2">حفظ</button></p></div>
+<div class="panel"><h2>بوابة الدفع <span class="badge b-no">غير متصلة</span></h2>
+<p class="mut">حقول التوصيل جاهزة (اسم المزود والمفتاح تُحفظ هنا فقط). لا يوجد تحصيل حقيقي في النسخة التجريبية.</p>
+<input id="set-payp" placeholder="مزود الدفع (مثال: Moyasar)" style="width:220px">
+<input id="set-payk" placeholder="مفتاح API" dir="ltr" style="width:220px">
+<p><button id="set-save3">حفظ</button></p></div>
+<div class="panel"><h2>مزود الرسائل SMS <span class="badge b-no">غير متصل</span></h2>
+<p class="mut">الرسائل الحالية محاكاة معنونة. التوصيل الحقيقي يحتاج مزود مدفوع.</p>
+<input id="set-smsp" placeholder="مزود SMS" style="width:220px">
+<input id="set-smsk" placeholder="مفتاح API" dir="ltr" style="width:220px">
+<p><button id="set-save4">حفظ</button></p></div>
+</div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s);
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let T=null, role=null;
+async function api(u,o={}){ o.headers={...(o.headers||{}),'Content-Type':'application/json',Authorization:'Bearer '+T};
+  const r=await fetch(u,o); const b=await r.json().catch(()=>({})); return {status:r.status,body:b}; }
+const kpi=(l,v)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+const stB=s=>({active:'<span class="badge b-ok">فعّال</span>',canceled:'<span class="badge b-no">ملغي</span>',done:'<span class="badge b-d">تم</span>',noshow:'<span class="badge b-w">لم يحضر</span>'})[s]||s;
+const stW=s=>s==='waiting'?'<span class="badge b-w">ينتظر</span>':'<span class="badge b-ok">تم إشعاره</span>';
+function bars(cid, rows, valKey, labelKey){
+  const c=$(cid), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height);
+  const max=Math.max(1,...rows.map(r=>r[valKey])); const bw=c.width/Math.max(1,rows.length);
+  x.font='12px Tahoma'; x.textAlign='center';
+  rows.forEach((r,i)=>{ const h=(r[valKey]/max)*125;
+    x.fillStyle='#c9a24b'; x.fillRect(i*bw+bw*0.2,150-h,bw*0.6,h);
+    x.fillStyle='#eee'; x.fillText(r[valKey],i*bw+bw/2,143-h);
+    x.fillStyle='#9aa0a6'; x.fillText(r[labelKey],i*bw+bw/2,166); });
+}
+async function loadDash(){
+  const st=await api('/api/admin/stats'); if(st.status!==200)return;
+  const d=st.body.days;
+  $('#kpis').innerHTML=kpi('حجوزات اليوم',d[0].booked)+kpi('إشغال اليوم',(d[0].capacity?Math.round(100*d[0].booked/d[0].capacity):0)+'%')
+    +kpi('حجوزات 7 أيام',d.reduce((a,x)=>a+x.booked,0))+kpi('إيراد متوقع (7 أيام)',d.reduce((a,x)=>a+x.revenue,0)+' ريال')
+    +kpi('إلغاءات (7 أيام)',d.reduce((a,x)=>a+x.canceled,0));
+  bars('#chart', d.map(x=>({...x, wd:DAYS[new Date(x.date+'T00:00:00').getDay()]})), 'booked', 'wd');
+}
+async function loadBookings(){
+  const bk=await api('/api/admin/bookings');
+  $('#bookings tbody').innerHTML=(bk.body||[]).map(b=>`<tr><td>${b.ref}</td><td>${b.service}</td><td>${b.barber}</td><td>${b.date}</td><td>${b.time}</td><td>${b.name}</td><td dir="ltr">${b.phone}</td><td>${b.price}</td><td>${stB(b.status)}</td>
+    <td>${b.status==='active'?`<button class="ghost" onclick="mark('${b.ref}','done')">تمت</button><button class="ghost" onclick="mark('${b.ref}','noshow')">لم يحضر</button>`:''}</td></tr>`).join('')||'<tr><td colspan="10" class="mut">لا حجوزات بعد</td></tr>';
+  const wl=await api('/api/admin/waitlist');
+  $('#waitlist tbody').innerHTML=(wl.body||[]).map(w=>`<tr><td>${w.date}</td><td>${w.name}</td><td dir="ltr">${w.phone}</td><td>${stW(w.status)}</td><td>${w.created_at}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">فارغة</td></tr>';
+}
+window.mark=async(ref,st)=>{ await api('/api/admin/bookings/'+ref,{method:'PUT',body:JSON.stringify({status:st})}); loadBookings(); loadDash(); };
+async function loadCustomers(){
+  const c=await api('/api/admin/customers');
+  $('#customers tbody').innerHTML=(c.body||[]).map(x=>`<tr><td>${x.name}</td><td dir="ltr">${x.phone}</td><td>${x.visits}</td><td>${x.spent} ريال</td><td>${x.last_visit||'-'}</td>
+    <td><button class="ghost" onclick="cust('${x.phone}')">الملف</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">لا عملاء بعد</td></tr>';
+}
+window.cust=async(p)=>{
+  const r=await api('/api/admin/customers/'+encodeURIComponent(p)); if(r.status!==200)return;
+  const c=r.body;
+  $('#cust-detail').style.display='block';
+  $('#cust-body').innerHTML=`<p><b>${c.customer.name}</b> · <span dir="ltr">${c.customer.phone}</span> · نقاط الولاء: <b style="color:#c9a24b">${c.points}</b></p>
+  <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الخدمة</th><th>الحلاق</th><th>السعر</th><th>الحالة</th></tr></thead>
+  <tbody>${c.history.map(h=>`<tr><td>${h.date} ${h.time}</td><td>${h.service}</td><td>${h.barber}</td><td>${h.price}</td><td>${stB(h.status)}</td></tr>`).join('')}</tbody></table></div>
+  <p><textarea id="c-notes" rows="2" style="width:100%" placeholder="ملاحظات (حساسية، تفضيلات...)">${c.customer.notes||''}</textarea>
+  <button onclick="saveNotes('${c.customer.phone}')">حفظ الملاحظات</button></p>`;
+};
+window.saveNotes=async(p)=>{ await api('/api/admin/customers/'+encodeURIComponent(p),{method:'PUT',body:JSON.stringify({notes:$('#c-notes').value})}); loadCustomers(); };
+async function loadReports(){
+  const r=await api('/api/admin/reports'); if(r.status!==200)return;
+  const b=r.body;
+  $('#rep-kpis').innerHTML=kpi('معدل عدم الحضور', b.noShowRate+'%')+kpi('زيارات تمت (سابقة)', b.pastDone)+kpi('لم يحضر (سابقة)', b.pastNoShow);
+  $('#rep-barber tbody').innerHTML=b.perBarber.map(x=>`<tr><td>${x.name}</td><td>${x.n}</td><td>${x.revenue} ريال</td></tr>`).join('')||'<tr><td colspan="3" class="mut">لا بيانات</td></tr>';
+  $('#rep-service tbody').innerHTML=b.perService.map(x=>`<tr><td>${x.name}</td><td>${x.n}</td><td>${x.revenue} ريال</td></tr>`).join('')||'<tr><td colspan="3" class="mut">لا بيانات</td></tr>';
+  bars('#hours-chart', b.byHour, 'n', 'h');
+}
+window.delService=async id=>{ await api('/api/admin/services/'+id,{method:'PUT',body:JSON.stringify({active:0})}); loadTeam(); };
+async function loadTeam(){
+  const sv=await fetch('/api/services').then(r=>r.json());
+  $('#services tbody').innerHTML=sv.map(x=>`<tr><td>${x.id}</td><td>${x.name}</td><td>${x.category}</td><td>${x.price}</td><td>${x.duration_min}</td><td>نعم</td><td><button class="red" onclick="delService(${x.id})">إيقاف</button></td></tr>`).join('');
+  const br=await fetch('/api/barbers').then(r=>r.json());
+  $('#barbers tbody').innerHTML=br.map(b=>`<tr><td>${b.id}</td><td>${b.name}</td><td>نعم</td></tr>`).join('');
+  $('#u-barber').innerHTML=br.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  $('#bh-barber').innerHTML=br.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  $('#br-day').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+  const us=await api('/api/admin/users');
+  if(us.status===200) $('#users tbody').innerHTML=us.body.map(u=>`<tr><td dir="ltr">${u.username}</td><td>${u.role}</td><td>${u.barber||'-'}</td><td><button class="red" onclick="delUser(${u.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="mut">لا حسابات</td></tr>';
+  const days=await fetch('/api/days').then(r=>r.json());
+  $('#hours tbody').innerHTML=days.map(d=>`<tr><td>${DAYS[d.weekday]}</td>
+    <td><input id="h-o-${d.weekday}" style="width:70px" dir="ltr" value="${d.open||''}"></td>
+    <td><input id="h-c-${d.weekday}" style="width:70px" dir="ltr" value="${d.close||''}"></td>
+    <td><input type="checkbox" id="h-x-${d.weekday}" ${d.closed?'checked':''}></td>
+    <td><button onclick="saveHours(${d.weekday})">حفظ</button></td></tr>`).join('');
+  renderBH(); loadBreaks();
+}
+window.delUser=async id=>{ await api('/api/admin/users/'+id,{method:'DELETE'}); loadTeam(); };
+$('#u-add')?.addEventListener('click', async()=>{
+  const r=await api('/api/admin/users',{method:'POST',body:JSON.stringify({username:$('#u-name').value,password:$('#u-pass').value,barber_id:+$('#u-barber').value})});
+  if(r.status!==201) alert(r.body.error||'خطأ'); loadTeam();
+});
+let bhData=[];
+async function renderBH(){
+  const all=await api('/api/admin/barber-hours'); bhData=all.body||[];
+  const bid=+$('#bh-barber').value;
+  $('#bh tbody').innerHTML=DAYS.map((d,w)=>{
+    const row=bhData.find(x=>x.barber_id===bid&&x.weekday===w);
+    const toHM=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    return `<tr><td>${d}</td>
+    <td><input id="bh-o-${w}" style="width:70px" dir="ltr" value="${row?toHM(row.open_min):''}" placeholder="عام"></td>
+    <td><input id="bh-c-${w}" style="width:70px" dir="ltr" value="${row?toHM(row.close_min):''}" placeholder="عام"></td>
+    <td><input type="checkbox" id="bh-x-${w}" ${row&&row.off?'checked':''}></td>
+    <td><button onclick="saveBH(${bid},${w})">حفظ</button></td></tr>`;}).join('');
+}
+$('#bh-barber')?.addEventListener('change', renderBH);
+window.saveBH=async(bid,w)=>{ const off=$('#bh-x-'+w).checked;
+  await api('/api/admin/barber-hours',{method:'PUT',body:JSON.stringify(off?{barber_id:bid,weekday:w,off:true}:{barber_id:bid,weekday:w,open:$('#bh-o-'+w).value||'10:00',close:$('#bh-c-'+w).value||'22:00'})}); renderBH(); };
+async function loadBreaks(){
+  const r=await api('/api/admin/breaks'); const brs=await fetch('/api/barbers').then(r=>r.json());
+  const toHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  $('#breaks tbody').innerHTML=(r.body||[]).map(b=>`<tr><td>${(brs.find(x=>x.id===b.barber_id)||{}).name||b.barber_id}</td><td>${DAYS[b.weekday]}</td><td>${toHM(b.start_min)}</td><td>${toHM(b.end_min)}</td><td><button class="red" onclick="delBreak(${b.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">لا راحات</td></tr>';
+}
+window.delBreak=async id=>{ await api('/api/admin/breaks/'+id,{method:'DELETE'}); loadBreaks(); };
+$('#br-add')?.addEventListener('click', async()=>{
+  await api('/api/admin/breaks',{method:'POST',body:JSON.stringify({barber_id:+$('#bh-barber').value,weekday:+$('#br-day').value,start:$('#br-from').value,end:$('#br-to').value})}); loadBreaks();
+});
+window.saveHours=async w=>{ const closed=$('#h-x-'+w).checked;
+  const body=closed?{weekday:w,closed:true}:{weekday:w,open:$('#h-o-'+w).value||'10:00',close:$('#h-c-'+w).value||'22:00'};
+  await api('/api/admin/hours',{method:'PUT',body:JSON.stringify(body)}); };
+async function loadDiscounts(){
+  const r=await api('/api/admin/discounts'); if(r.status!==200)return;
+  $('#discounts tbody').innerHTML=r.body.map(d=>`<tr><td dir="ltr">${d.code}</td><td>${d.percent}%</td><td>${d.active?'<span class="badge b-ok">فعّال</span>':'<span class="badge b-no">موقوف</span>'}</td><td>${d.active?`<button class="red" onclick="delDisc('${d.code}')">إيقاف</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">لا أكواد</td></tr>';
+}
+window.delDisc=async c=>{ await api('/api/admin/discounts/'+c,{method:'DELETE'}); loadDiscounts(); };
+$('#d-add')?.addEventListener('click', async()=>{
+  const r=await api('/api/admin/discounts',{method:'POST',body:JSON.stringify({code:$('#d-code').value,percent:+$('#d-pct').value})});
+  if(r.status!==201) alert(r.body.error||'خطأ'); loadDiscounts();
+});
+async function loadSettings(){
+  const r=await api('/api/admin/settings'); if(r.status!==200)return; const b=r.body;
+  $('#set-wa').value=b.whatsapp_number||''; $('#set-ig').value=b.instagram_url||''; $('#set-maps').value=b.maps_url||'';
+  $('#set-dep').value=b.deposit_percent||''; $('#set-ch').value=b.cancel_hours||''; $('#set-pol').value=b.policy_text||'';
+  $('#set-payp').value=b.pay_provider||''; $('#set-payk').value=b.pay_key||'';
+  $('#set-smsp').value=b.sms_provider||''; $('#set-smsk').value=b.sms_key||'';
+}
+const saveSet=async(ids)=>{ const o={}; ids.forEach(([k,id])=>o[k]=$(id).value); await api('/api/admin/settings',{method:'PUT',body:JSON.stringify(o)}); };
+$('#set-save1')?.addEventListener('click',()=>saveSet([['whatsapp_number','#set-wa'],['instagram_url','#set-ig'],['maps_url','#set-maps']]));
+$('#set-save2')?.addEventListener('click',()=>saveSet([['deposit_percent','#set-dep'],['cancel_hours','#set-ch'],['policy_text','#set-pol']]));
+$('#set-save3')?.addEventListener('click',()=>saveSet([['pay_provider','#set-payp'],['pay_key','#set-payk']]));
+$('#set-save4')?.addEventListener('click',()=>saveSet([['sms_provider','#set-smsp'],['sms_key','#set-smsk']]));
+const TABS=[['dash','المؤشرات'],['bookings','الحجوزات'],['customers','العملاء'],['reports','التقارير'],['team','الفريق والمواعيد'],['discounts','الخصومات'],['settings','الإعدادات']];
+function buildTabs(){
+  const list = role==='owner' ? TABS : [['bookings','حجوزاتي']];
+  $('#tabs').innerHTML=list.map(([k,l],i)=>`<button data-tab="${k}" class="${i===0?'on':''}">${l}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('on', p.dataset.tab===b.dataset.tab));
+  });
+  document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('on', p.dataset.tab===list[0][0]));
+  const loaders={dash:loadDash,bookings:loadBookings,customers:loadCustomers,reports:loadReports,team:loadTeam,discounts:loadDiscounts,settings:loadSettings};
+  list.forEach(([k])=>loaders[k]&&loaders[k]());
+}
+let loginMode='owner';
+$('#lt-owner').onclick=()=>{loginMode='owner';$('#lg-owner').style.display='block';$('#lg-staff').style.display='none';$('#lt-owner').classList.add('on');$('#lt-staff').classList.remove('on');};
+$('#lt-staff').onclick=()=>{loginMode='staff';$('#lg-owner').style.display='none';$('#lg-staff').style.display='block';$('#lt-staff').classList.add('on');$('#lt-owner').classList.remove('on');};
+async function doLogin(){
+  const body=loginMode==='owner'?{password:$('#pass').value}:{username:$('#s-user').value,password:$('#s-pass').value};
+  fetch('/api/settings').then(r=>r.json()).then(st=>{ if(st.demo_mode==='0'){ const b=document.getElementById('demo-badge'); if(b) b.style.display='none'; } }).catch(()=>{});
+const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status!==200){ $('#login-err').textContent='بيانات دخول غلط'; return; }
+  const b=await r.json(); T=b.token; role=b.role;
+  $('#who').textContent=role==='owner'?'مالك':'موظف: '+loginMode==='staff'?$('#s-user').value:'';
+  $('#who').textContent=role==='owner'?'مالك':('موظف');
+  $('#login').style.display='none'; $('#panel').style.display='block'; buildTabs();
+}
+$('#login-btn').onclick=doLogin;
+$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+$('#s-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+$('#b-add').onclick=async()=>{ await api('/api/admin/barbers',{method:'POST',body:JSON.stringify({name:$('#b-name').value})}); loadTeam(); };
+$('#s-add').onclick=async()=>{ await api('/api/admin/services',{method:'POST',body:JSON.stringify({name:$('#s-name').value,category:$('#s-cat').value,price:+$('#s-price').value,duration_min:+$('#s-dur').value||30})}); loadTeam(); };
+</script></body></html>

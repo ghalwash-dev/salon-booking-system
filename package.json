@@ -1,0 +1,15 @@
+{
+  "name": "salon",
+  "version": "1.0.0",
+  "description": "Asl Al-Haiba salon booking & management system",
+  "main": "server.js",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "devDependencies": {
+    "autocannon": "^9.0.0",
+    "puppeteer-core": "^26.0.0"
+  }
+}

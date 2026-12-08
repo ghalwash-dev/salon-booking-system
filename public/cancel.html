@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إلغاء حجز | صالون أصل الهيبة</title>
+<meta name="description" content="إلغاء حجز موعد في صالون أصل الهيبة برقم الحجز ورقم الجوال.">
+<meta name="robots" content="noindex">
+<style>body{background:#0f1113;color:#eee;font-family:'Segoe UI',Tahoma,Arial,sans-serif;display:flex;justify-content:center;padding:40px 16px}
+.box{max-width:420px;width:100%;background:#1a1d20;border:1px solid #2a2e33;border-radius:14px;padding:28px}
+h1{color:#c9a24b;font-size:22px;margin-bottom:14px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#121417;color:#eee;margin:6px 0;font-size:15px;box-sizing:border-box}
+button{background:#c9a24b;color:#111;border:0;border-radius:10px;padding:12px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:6px}
+.msg{min-height:22px;font-size:14px;margin-top:8px}.err{color:#ff7b7b}.ok{color:#7bd88f}.mut{color:#9aa0a6;font-size:13px}
+a{color:#c9a24b}</style></head>
+<body><div class="box">
+<h1>إلغاء حجز</h1>
+<p class="mut">أدخل رقم الحجز (مثال AH-1234) ورقم الجوال المستخدم في الحجز.</p>
+<input id="ref" placeholder="رقم الحجز" dir="ltr">
+<input id="phone" placeholder="رقم الجوال (05xxxxxxxx)" dir="ltr" inputmode="tel">
+<button id="find">عرض الحجز</button>
+<div id="detail"></div>
+<div class="msg" id="msg"></div>
+<p class="mut" style="margin-top:16px"><a href="/">← العودة للرئيسية</a></p>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+$('#find').onclick = async ()=>{
+  $('#msg').textContent=''; $('#msg').className='msg'; $('#detail').innerHTML='';
+  const ref = $('#ref').value.trim().toUpperCase();
+  const r = await fetch('/api/booking/'+encodeURIComponent(ref));
+  if (r.status!==200){ $('#msg').textContent='الحجز غير موجود'; $('#msg').className='msg err'; return; }
+  const b = await r.json();
+  if (b.status==='canceled'){ $('#detail').innerHTML='<p class="mut">هذا الحجز ملغي بالفعل.</p>'; return; }
+  $('#detail').innerHTML = `<p>${b.service} · ${b.barber} · ${b.date} ${b.time}</p>
+    <p class="mut">الجوال: ${b.phone}</p><button id="do-cancel">تأكيد الإلغاء</button>`;
+  $('#do-cancel').onclick = async ()=>{
+    const r2 = await fetch('/api/booking/'+encodeURIComponent(ref)+'/cancel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('#phone').value})});
+    const b2 = await r2.json().catch(()=>({}));
+    if (r2.status===200){ $('#msg').textContent='تم إلغاء الحجز بنجاح. (رسالة إلغاء محاكاة)'; $('#msg').className='msg ok'; $('#detail').innerHTML=''; }
+    else { $('#msg').textContent=b2.error||'حصل خطأ'; $('#msg').className='msg err'; }
+  };
+};
+</script></body></html>

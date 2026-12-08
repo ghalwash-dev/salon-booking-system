@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>صالون أصل الهيبة | حجز مواعيد حلاقة في جدة</title>
+<meta name="description" content="احجز موعدك في صالون أصل الهيبة بجدة أونلاين: حلاقة شعر ولحية وأطفال وعناية. اختر الخدمة والحلاق والمعاد المناسب لك.">
+<link rel="canonical" href="https://example-demo.invalid/">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f1113">
+<link rel="icon" href="/icon-192.png">
+<meta property="og:title" content="صالون أصل الهيبة | حجز مواعيد">
+<meta property="og:description" content="احجز موعد حلاقتك أونلاين في جدة - خدمة وحلاق ومعاد تختاره بنفسك.">
+<meta property="og:type" content="website">
+<meta name="robots" content="index,follow">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BarberShop","name":"صالون أصل الهيبة (نموذج تجريبي)","address":{"@type":"PostalAddress","addressLocality":"جدة","addressCountry":"SA"},"openingHours":["Sa-Th 10:00-22:00","Fr 16:00-22:00"]}
+</script>
+<style>
+:root{--bg:#0f1113;--card:#1a1d20;--gold:#c9a24b;--txt:#eee;--mut:#9aa0a6}
+*{box-sizing:border-box;margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
+body{background:var(--bg);color:var(--txt);line-height:1.7}
+.demo{background:var(--gold);color:#111;text-align:center;font-weight:700;padding:6px;font-size:14px}
+header{padding:60px 20px;text-align:center;background:linear-gradient(180deg,#15181b,#0f1113)}
+header h1{color:var(--gold);font-size:34px}header p{color:var(--mut);margin-top:8px}
+section{max-width:900px;margin:0 auto;padding:34px 18px}
+h2{color:var(--gold);margin-bottom:16px;font-size:24px}
+.tabs button{background:var(--card);color:var(--txt);border:1px solid #333;border-radius:20px;padding:10px 18px;margin:3px;cursor:pointer;min-height:44px;font-size:15px}
+.tabs button.on{background:var(--gold);color:#111;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid #2a2e33;border-radius:12px;padding:16px;cursor:pointer;transition:.15s;min-height:44px;text-align:right;font-size:15px;color:var(--txt);width:100%}
+.card:focus-visible,.tabs button:focus-visible,.slot:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card:hover{border-color:var(--gold)}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.card .price{color:var(--gold);font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{background:var(--card);border:1px solid #333;border-radius:8px;padding:10px 16px;cursor:pointer;min-height:44px;font-size:15px}
+.slot.off{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.slot.sel{background:var(--gold);color:#111;font-weight:700}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#121417;color:var(--txt);margin:6px 0;font-size:16px}
+.btn{background:var(--gold);color:#111;border:0;border-radius:10px;padding:13px 26px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.back{background:none;border:1px solid #444;color:var(--mut);border-radius:10px;padding:10px 18px;cursor:pointer;margin-top:10px;min-height:44px;font-size:14px}
+.err{color:#ff7b7b;font-size:14px;min-height:20px}
+.ok{background:#12281a;border:1px solid #2e7d4f;border-radius:12px;padding:20px;text-align:center}
+.faq details{background:var(--card);border:1px solid #2a2e33;border-radius:10px;padding:12px 16px;margin:8px 0}
+.faq summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid #2a2e33;color:var(--mut);text-align:center;padding:24px;font-size:14px}
+footer a{color:var(--gold)}
+.step{display:none}.step.on{display:block}
+.steps-nav{display:flex;gap:6px;margin-bottom:14px}
+.steps-nav span{flex:1;height:4px;background:#2a2e33;border-radius:2px}
+.steps-nav span.done{background:var(--gold)}
+.cta{position:fixed;bottom:0;left:0;right:0;padding:10px 16px;background:rgba(15,17,19,.95);border-top:1px solid #2a2e33;display:none;z-index:9}
+@media(max-width:700px){.cta{display:block}body{padding-bottom:64px}}
+.review{background:var(--card);border:1px solid #2a2e33;border-radius:12px;padding:14px}
+.review .stars{color:var(--gold);letter-spacing:2px}
+.wl{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="cta"><button class="btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">احجز موعدك الآن</button></div>
+<div class="demo" id="demo-banner">نسخة تجريبية للعرض فقط - الحجوزات والبيانات تجريبية ولا يتم التواصل مع الصالون</div>
+<header>
+<h1>صالون أصل الهيبة</h1>
+<p>جدة · حلاقة رجالية · احجز موعدك أونلاين في أقل من دقيقة</p>
+</header>
+
+<section id="services-sec">
+<h2>خدماتنا</h2>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="services"></div>
+</section>
+
+<section id="book">
+<h2>احجز موعدك</h2>
+<div class="steps-nav"><span class="done"></span><span></span><span></span></div>
+
+<div class="step on" data-step="0">
+<p class="mut">1. اختر الحلاق <span class="mut">· الخدمة: <b id="chosen-service" style="color:var(--gold)"></b> <a href="#services-sec" id="change-service" style="color:var(--gold)">تغيير</a></span></p>
+<div class="grid" id="pick-barber"></div>
+</div>
+
+<div class="step" data-step="1">
+<p class="mut">2. اختر اليوم والوقت</p>
+<button class="back" data-to="0">→ رجوع لتغيير الحلاق</button>
+<select id="pick-day"></select>
+<div class="slots" id="pick-slot"></div>
+</div>
+
+<div class="step" data-step="2">
+<p class="mut">3. بياناتك</p>
+<div id="summary" class="mut" style="margin-bottom:8px"></div>
+<input id="name" placeholder="الاسم الكريم" maxlength="60">
+<div style="display:flex;gap:6px;align-items:center">
+<input id="coupon" placeholder="كود خصم (اختياري)" dir="ltr" style="text-transform:uppercase">
+<button class="back" id="apply-coupon" type="button" style="margin:0">تطبيق</button>
+</div>
+<div class="mut" id="coupon-msg"></div>
+<input id="phone" placeholder="رقم الجوال السعودي (05xxxxxxxx)" inputmode="tel" dir="ltr">
+<input id="website" type="text" style="display:none" tabindex="-1" autocomplete="off">
+<div class="err" id="err"></div>
+<p class="mut" id="policy-line" style="font-size:13px"></p>
+<button class="btn" id="confirm">تأكيد الحجز</button>
+<button class="back" data-to="1">→ رجوع لتغيير الموعد</button>
+</div>
+
+<div class="step" id="done-box">
+<div class="ok" id="done-detail"></div>
+<button class="btn" id="again" style="margin-top:10px">حجز موعد جديد</button>
+</div>
+</section>
+
+<section id="reviews-sec">
+<h2>آراء العملاء <span class="mut" style="font-size:13px">(تجريبية للعرض)</span></h2>
+<div class="grid">
+<div class="review"><div class="stars">★★★★★</div><p>"حجزت في دقيقة وجيت على المعاد بالظبط."</p><p class="mut">عبدالله م.</p></div>
+<div class="review"><div class="stars">★★★★★</div><p>"أفضل ما فيه إني أشوف المواعيد الفاضية قبل ما أجي."</p><p class="mut">سعود ع.</p></div>
+<div class="review"><div class="stars">★★★★☆</div><p>"الإلغاء سهل، وده وفر عليا مكالمة."</p><p class="mut">فهد ر.</p></div>
+</div>
+</section>
+<section class="faq">
+<h2>أسئلة شائعة</h2>
+<details><summary>هل الحجز مجاني؟</summary>نعم، الحجز أونلاين مجاني والدفع في الصالون.</details>
+<details><summary>كيف ألغي موعدي؟</summary>من صفحة <a href="/cancel.html" style="color:var(--gold)">إلغاء الحجز</a> برقم الحجز ورقم جوالك.</details>
+<details><summary>ما هي مواعيد العمل؟</summary>السبت - الخميس: 10 صباحاً - 10 مساءً. الجمعة: 4 عصراً - 10 مساءً.</details>
+<details><summary>هل يوجد انتظار بدون حجز؟</summary>نعم، لكن أصحاب الحجوزات أولوية.</details>
+</section>
+
+<footer>
+<p>صالون أصل الهيبة - جدة (نموذج تجريبي) · <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/cancel.html">إلغاء حجز</a></p>
+<p id="social-links"></p>
+</footer>
+
+<script>
+const S = { service:null, barber:null, date:null, time:null };
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+let services=[], barbers=[], days=[];
+const $ = s => document.querySelector(s);
+const api = (u,o) => fetch(u,o).then(async r => ({ status:r.status, body: await r.json().catch(()=>({})) }));
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(el => el.classList.toggle('on', +el.dataset.step === n));
+  document.querySelectorAll('.steps-nav span').forEach((el,i)=>el.classList.toggle('done', i<=n));
+}
+function renderServices(filter){
+  const cats = ['الكل', ...new Set(services.map(s=>s.category))];
+  $('#tabs').innerHTML = cats.map(c=>`<button class="${(!filter&&c==='الكل')||filter===c?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  const list = services.filter(s=>!filter||s.category===filter);
+  const html = list.map(s=>`<div class="card" data-id="${s.id}" tabindex="0" role="button"><b>${s.name}</b><div class="mut">${s.category} · ${s.duration_min} دقيقة</div><div class="price">${s.price} ريال</div></div>`).join('');
+  $('#services').innerHTML = html;
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>renderServices(b.dataset.cat==='الكل'?null:b.dataset.cat));
+  document.querySelectorAll('#services .card').forEach(c=>c.onclick=()=>{
+    S.service = services.find(x=>x.id==c.dataset.id);
+    document.querySelectorAll('#services .card').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
+    $('#chosen-service').textContent = S.service.name + ' (' + S.service.price + ' ريال)';
+    document.getElementById('book').scrollIntoView({behavior:'smooth'});
+    goStep(0);
+  });
+}
+function renderBarbers(){
+  $('#pick-barber').innerHTML = barbers.map(b=>`<div class="card" data-id="${b.id}" tabindex="0" role="button"><b>${b.name}</b><div class="mut">حلاق</div></div>`).join('');
+  document.querySelectorAll('#pick-barber .card').forEach(c=>c.onclick=()=>{
+    S.barber = barbers.find(x=>x.id==c.dataset.id);
+    document.querySelectorAll('#pick-barber .card').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
+    loadSlots($('#pick-day').value || (days.find(d=>!d.closed)||{}).date);
+    goStep(1);
+  });
+}
+function renderDays(){
+  renderBarbers();
+  $('#pick-day').innerHTML = days.map(d=>`<option value="${d.date}" ${d.closed?'disabled':''}>${DAYS[d.weekday]} ${d.date}${d.closed?' (مغلق)':''}</option>`).join('');
+  $('#pick-day').onchange = ()=>loadSlots($('#pick-day').value);
+}
+async function loadSlots(date){
+  if (!date || !S.barber || !S.service) return;
+  S.date = date; S.time = null; $('#pick-day').value = date;
+  $('#pick-slot').innerHTML = '...';
+  const { body } = await api(`/api/availability?barberId=${S.barber.id}&serviceId=${S.service.id}&date=${date}`);
+  if (body.closed) { $('#pick-slot').innerHTML = '<span class="mut">مغلق في هذا اليوم</span>'; return; }
+  if (!body.slots.length || body.slots.every(s=>!s.available)) {
+    $('#pick-slot').innerHTML = `<div style="width:100%">
+      <p class="mut">لا توجد مواعيد متبقية في هذا اليوم.</p>
+      <div class="wl">
+        <p><b>انضم لقائمة الانتظار</b> <span class="mut">(لو اتاح معاد هنوصلك برسالة محاكاة)</span></p>
+        <input id="wl-name" placeholder="الاسم" maxlength="60">
+        <input id="wl-phone" placeholder="رقم الجوال (05xxxxxxxx)" dir="ltr" inputmode="tel">
+        <div class="err" id="wl-err"></div>
+        <button class="btn" id="wl-join">انضم</button>
+      </div></div>`;
+    $('#wl-join').onclick = async () => {
+      $('#wl-err').textContent = '';
+      const r = await api('/api/waitlist', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ date, name: $('#wl-name').value, phone: $('#wl-phone').value }) });
+      if (r.status === 201) $('#pick-slot').innerHTML = '<p class="mut">تم تسجيلك في قائمة الانتظار. هنوصلك لو اتاح معاد (محاكاة).</p>';
+      else $('#wl-err').textContent = r.body.error || 'حصل خطأ';
+    };
+    return;
+  }
+  $('#pick-slot').innerHTML = body.slots.map(s=>`<button class="slot ${s.available?'':'off'}" data-t="${s.time}" ${s.available?'':'disabled'}>${s.time}</button>`).join('');
+  document.querySelectorAll('#pick-slot .slot:not(.off)').forEach(b=>b.onclick=()=>{
+    S.time = b.dataset.t;
+    document.querySelectorAll('#pick-slot .slot').forEach(x=>x.classList.remove('sel')); b.classList.add('sel');
+    discount = null; $('#coupon').value = ''; $('#coupon-msg').textContent = '';
+    updateSummaryPrice();
+    goStep(2);
+  });
+}
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) { e.preventDefault(); e.target.click(); }
+});
+let discount = null;
+$('#apply-coupon').onclick = async () => {
+  $('#coupon-msg').textContent = '';
+  const code = $('#coupon').value.trim().toUpperCase();
+  if (!code) return;
+  const r = await api('/api/discount/' + code);
+  if (r.status === 200) { discount = r.body; $('#coupon-msg').textContent = `كود فعّال: خصم ${r.body.percent}%`; updateSummaryPrice(); }
+  else { discount = null; $('#coupon-msg').textContent = 'الكود غير صالح'; }
+};
+function finalPrice() { return discount ? Math.round(S.service.price * (100 - discount.percent)) / 100 : S.service.price; }
+function updateSummaryPrice() {
+  if (!S.service || !S.barber || !S.date) return;
+  const wd = DAYS[new Date(S.date+'T00:00:00').getDay()];
+  const p = finalPrice();
+  const priceHtml = discount ? `<s style="color:var(--mut)">${S.service.price}</s> <b style="color:var(--gold)">${p} ريال</b>` : `<b style="color:var(--gold)">${p} ريال</b>`;
+  $('#summary').innerHTML = `${S.service.name} · ${S.barber.name} · ${wd} ${S.date} الساعة ${S.time} · ${priceHtml}`;
+}
+$('#confirm').onclick = async () => {
+  $('#err').textContent = '';
+  $('#confirm').disabled = true;
+  try { await doConfirm(); } finally { $('#confirm').disabled = false; }
+};
+async function doConfirm() {
+  const res = await api('/api/bookings', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ serviceId:S.service.id, barberId:S.barber.id, date:S.date, time:S.time,
+      name:$('#name').value, phone:$('#phone').value, website:$('#website').value, discountCode: discount ? discount.code : null }) });
+  if (res.status !== 201) { $('#err').textContent = res.body.error || 'حصل خطأ'; return; }
+  const b = res.body;
+  const wd2 = DAYS[new Date(b.date+'T00:00:00').getDay()];
+  $('#done-detail').innerHTML = `<h2 style="margin-bottom:6px">تم تأكيد حجزك</h2>
+    <p>${b.service} · ${b.barber}</p><p>${wd2} ${b.date} الساعة ${b.time}</p>
+    <p>رقم الحجز: <b style="font-size:22px">${b.ref}</b></p>
+    <p class="mut" style="margin-top:8px">${b.sms.note}</p>
+    <p style="margin-top:8px"><a href="/api/booking/${b.ref}.ics" style="color:var(--gold)">أضف الموعد إلى التقويم</a>
+    ${b.whatsappUrl ? ` · <a href="${b.whatsappUrl}" target="_blank" rel="noopener" style="color:var(--gold)">أرسل الحجز واتساب للصالون</a>` : ''}</p>
+    <p class="mut">للإلغاء استخدم <a href="/cancel.html" style="color:var(--gold)">صفحة الإلغاء</a> برقم الحجز.</p>`;
+  document.querySelectorAll('.step').forEach(el=>el.classList.remove('on'));
+  $('#done-box').classList.add('on');
+}
+document.querySelectorAll('.back').forEach(b => { if (b.dataset.to !== undefined) b.onclick = () => goStep(+b.dataset.to); });
+$('#again').onclick = () => { S.service = S.barber = S.date = S.time = null;
+  document.querySelectorAll('#services .card,#pick-barber .card').forEach(x=>x.classList.remove('sel')); $('#chosen-service').textContent = '';
+  $('#name').value = ''; $('#phone').value = ''; $('#err').textContent = '';
+  document.querySelectorAll('.step').forEach(el=>el.classList.remove('on'));
+  document.querySelector('[data-step="0"]').classList.add('on'); goStep(0); };
+(async () => {
+  api('/api/settings').then(r => {
+    const st = r.body || {};
+    if (st.demo_mode === '0') { const b = document.getElementById('demo-banner'); if (b) b.style.display = 'none';
+      const rv = document.getElementById('reviews-sec'); if (rv) rv.style.display = 'none'; }
+    if (st.policy_text) { $('#policy-line').textContent = st.policy_text; }
+    const links = [];
+    if (st.maps_url) links.push(`<a href="${st.maps_url}" target="_blank" rel="noopener">موقعنا على الخريطة</a>`);
+    if (st.instagram_url) links.push(`<a href="${st.instagram_url}" target="_blank" rel="noopener">إنستغرام</a>`);
+    if (st.whatsapp_number) links.push(`<a href="https://wa.me/${st.whatsapp_number}" target="_blank" rel="noopener">واتساب</a>`);
+    $('#social-links').innerHTML = links.join(' · ');
+  }).catch(()=>{});
+  [services, barbers, days] = await Promise.all([
+    api('/api/services').then(r=>r.body), api('/api/barbers').then(r=>r.body), api('/api/days').then(r=>r.body)]);
+  renderServices(null); renderDays();
+  // preselect the first service (no scroll) so booking is armed; user can change it
+  S.service = services[0];
+  $('#chosen-service').textContent = S.service.name + ' (' + S.service.price + ' ريال)';
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>
