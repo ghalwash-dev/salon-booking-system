@@ -109,8 +109,9 @@ function brand(html, name) {
   const url = process.env.PUBLIC_URL || '';
   const hrs = V.hours[0], f = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h >= 12 && h < 24 ? ' م' : ' ص'); };
   const trust = [['كل الأيام', f(hrs[0]) + ' إلى ' + f(hrs[1])], [V.city, 'الموقع'], ['الدفع في الصالون', 'بدون دفع مسبق'], ['إلغاء مجاني', 'قبل الموعد بـ3 ساعات']].map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('');
+  html = html.replace('السبت - الخميس: 10 صباحاً - 10 مساءً. الجمعة: 4 عصراً - 10 مساءً.', 'كل الأيام: ' + f(hrs[0]) + ' إلى ' + f(hrs[1]) + '.');
   html = html.replace(/<div class="trust" id="trust"><\/div>/, '<div class="trust" id="trust">' + trust + '</div>')
-    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + '</script></head>')
+    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + ';window.I18N_EXTRA=' + JSON.stringify(Object.assign({}, V.en || {}, {'(نموذج تجريبي)': '(demo)'})) + '</script></head>')
     .replace('</style>', '</style>').replace('<div class="hero-bg"></div>', '<div class="hero-bg" style="background-image:url(' + (V.hero || '') + ')"></div>');
   html = html.replace(/صالون أصل الهيبة - جدة \(نموذج تجريبي\)/g, V.name + ' - ' + V.city + ' (نموذج تجريبي)')
     .replace(/<title>[^<]*<\/title>/, '<title>' + (name === 'index.html' ? V.title : V.name) + '</title>')

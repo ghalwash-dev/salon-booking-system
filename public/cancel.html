@@ -10,7 +10,7 @@ h1{color:#c9a24b;font-size:22px;margin-bottom:14px}
 input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#121417;color:#eee;margin:6px 0;font-size:15px;box-sizing:border-box}
 button{background:#c9a24b;color:#111;border:0;border-radius:10px;padding:12px;width:100%;font-weight:700;font-size:16px;cursor:pointer;margin-top:6px}
 .msg{min-height:22px;font-size:14px;margin-top:8px}.err{color:#ff7b7b}.ok{color:#7bd88f}.mut{color:#9aa0a6;font-size:13px}
-a{color:#c9a24b}</style></head>
+a{color:#c9a24b}#langsw{position:fixed;top:44px;inset-inline-end:12px;z-index:30;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font:600 13px sans-serif;cursor:pointer;backdrop-filter:blur(6px)}[dir=ltr] .card,[dir=ltr] .next,[dir=ltr] .hero-in,[dir=ltr] header{text-align:left}[dir=ltr] .tabs{direction:ltr}</style></head>
 <body><div class="box">
 <h1>إلغاء حجز</h1>
 <p class="mut">أدخل رقم الحجز (مثال AH-1234) ورقم الجوال المستخدم في الحجز.</p>
@@ -39,4 +39,5 @@ $('#find').onclick = async ()=>{
     else { $('#msg').textContent=b2.error||'حصل خطأ'; $('#msg').className='msg err'; }
   };
 };
-</script></body></html>
+</script><script src="/i18n.js"></script>
+</body></html>
