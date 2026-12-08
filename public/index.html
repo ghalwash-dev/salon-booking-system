@@ -113,6 +113,7 @@ header p{color:rgba(255,255,255,.86)!important;margin:12px 0 0!important;max-wid
 <input id="q" type="search" placeholder="ابحث عن خدمة..." aria-label="بحث عن خدمة" style="width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px 16px;border-radius:14px;border:1px solid var(--line,#333);background:var(--card);color:var(--txt);font:inherit;min-height:48px">
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="services"></div>
+<p class="mut" id="psrc" style="margin-top:14px;font-size:13px"></p>
 </section>
 
 <section id="book">
@@ -188,7 +189,9 @@ function renderServices(filter){
   const list = services.filter(s=>(!filter||s.category===filter)&&(!qv||(s.name+' '+s.category).includes(qv)));
   window.__cat = filter;
   const IMG = window.CATIMG || {};
-  const html = list.map(s=>`<div class="card ${IMG[s.category]?'pic':''}" data-id="${s.id}" tabindex="0" role="button">${IMG[s.category]?`<div class="ph" style="background-image:url(${IMG[s.category][list.filter(z=>z.category===s.category).indexOf(s)%IMG[s.category].length]})"></div>`:''}<div class="cb"><b>${s.name}</b><div class="mut">${s.duration_min} دقيقة</div><div class="price">${s.price} ريال</div></div></div>`).join('');
+  const SI = window.SVCIMG || {};
+  const pickImg = s => SI[s.name] || (IMG[s.category] ? IMG[s.category][list.filter(z=>z.category===s.category).indexOf(s)%IMG[s.category].length] : '');
+  const html = list.map(s=>`<div class="card ${pickImg(s)?'pic':''}" data-id="${s.id}" tabindex="0" role="button">${pickImg(s)?`<div class="ph" style="background-image:url(${pickImg(s)})"></div>`:''}<div class="cb"><b>${s.name}</b><div class="mut">${s.duration_min} دقيقة</div><div class="price">${s.price} ريال</div></div></div>`).join('');
   $('#services').innerHTML = html;
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>renderServices(b.dataset.cat==='الكل'?null:b.dataset.cat));
   document.querySelectorAll('#services .card').forEach(c=>{ if(PICK.has(+c.dataset.id)) c.classList.add('sel'); c.onclick=()=>{
@@ -197,6 +200,7 @@ function renderServices(filter){
   }});
 }
 const PICK = new Set();
+if(window.PSRC){ $('#psrc').innerHTML='الأسعار بالريال شاملة الضريبة، مأخوذة من قائمة الأسعار المنشورة لدى <a href="https://'+window.PSRC+'/" target="_blank" rel="noopener" style="color:var(--gold)">'+window.PSRC+'</a>. المدد وأوقات العمل تقديرية.'; }
 function basket(){
   const el=$('#basket'); const sel=services.filter(s=>PICK.has(s.id));
   if(!sel.length){ el.classList.remove('on'); return; }
@@ -316,6 +320,7 @@ async function doConfirm() {
     <p class="mut" style="margin-top:8px">${b.sms.note}</p>
     <p style="margin-top:8px"><a href="/api/booking/${b.ref}.ics" style="color:var(--gold)">أضف الموعد إلى التقويم</a>
     ${b.whatsappUrl ? ` · <a href="${b.whatsappUrl}" target="_blank" rel="noopener" style="color:var(--gold)">أرسل الحجز واتساب للصالون</a>` : ''}</p>
+    <p style="margin-top:6px"><a href="https://wa.me/?text=${encodeURIComponent(b.service+' - '+wd2+' '+b.date+' '+b.time+' - '+b.ref)}" target="_blank" rel="noopener" style="color:var(--gold)">شارك الموعد على واتساب</a></p>
     <p class="mut">للإلغاء استخدم <a href="/cancel.html" style="color:var(--gold)">صفحة الإلغاء</a> برقم الحجز.</p>`;
   document.querySelectorAll('.step').forEach(el=>el.classList.remove('on'));
   $('#done-box').classList.add('on');

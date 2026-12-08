@@ -33,7 +33,7 @@
     'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
     ' م': ' PM', ' ص': ' AM', 'ريال)': 'SAR)', 'نموذج تجريبي': 'demo', 'أخصائية ١': 'Specialist 1', 'أخصائية ٢': 'Specialist 2', 'أخصائية ٣': 'Specialist 3',
     'حلاق ١': 'Barber 1', 'حلاق ٢': 'Barber 2', 'حلاق ٣': 'Barber 3', 'حلاق': 'Barber', 'الأخصائية': 'specialist', 'الحلاق': 'barber',
-    'واتساب': 'WhatsApp', 'إنستغرام': 'Instagram', 'موقعنا على الخريطة': 'Our location', 'أرسل الحجز واتساب للصالون': 'Send booking on WhatsApp'
+    'شارك الموعد على واتساب': 'Share this appointment on WhatsApp', 'الأسعار بالريال شاملة الضريبة، مأخوذة من قائمة الأسعار المنشورة لدى': 'Prices in SAR incl. VAT, taken from the published price list of', 'المدد وأوقات العمل تقديرية.': 'Durations and opening hours are estimates.', 'واتساب': 'WhatsApp', 'إنستغرام': 'Instagram', 'موقعنا على الخريطة': 'Our location', 'أرسل الحجز واتساب للصالون': 'Send booking on WhatsApp'
   };
   var X = window.I18N_EXTRA || {};
   var D = Object.assign({}, BASE, X);

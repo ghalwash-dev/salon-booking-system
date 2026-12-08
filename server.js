@@ -111,7 +111,7 @@ function brand(html, name) {
   const trust = [['كل الأيام', f(hrs[0]) + ' إلى ' + f(hrs[1])], [V.city, ''], ['الدفع في الصالون', 'بدون دفع مسبق'], ['إلغاء مجاني', 'قبل الموعد بـ3 ساعات']].map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('');
   html = html.replace('السبت - الخميس: 10 صباحاً - 10 مساءً. الجمعة: 4 عصراً - 10 مساءً.', 'كل الأيام: ' + f(hrs[0]) + ' إلى ' + f(hrs[1]) + '.');
   html = html.replace(/<div class="trust" id="trust"><\/div>/, '<div class="trust" id="trust">' + trust + '</div>')
-    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + ';window.I18N_EXTRA=' + JSON.stringify(Object.assign({}, V.en || {}, {'(نموذج تجريبي)': '(demo)'})) + '</script></head>')
+    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + ';window.SVCIMG=' + JSON.stringify(V.svcImg || {}) + ';window.PSRC=' + JSON.stringify(V.source || '') + ';window.I18N_EXTRA=' + JSON.stringify(Object.assign({}, V.en || {}, {'(نموذج تجريبي)': '(demo)'})) + '</script></head>')
     .replace('</style>', '</style>').replace('<div class="hero-bg"></div>', '<div class="hero-bg" style="background-image:url(' + (V.hero || '') + ')"></div>');
   html = html.replace(/صالون أصل الهيبة - جدة \(نموذج تجريبي\)/g, V.name + ' - ' + V.city + ' (نموذج تجريبي)')
     .replace(/<title>[^<]*<\/title>/, '<title>' + (name === 'index.html' ? V.title : V.name) + '</title>')
