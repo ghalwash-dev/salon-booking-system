@@ -112,15 +112,15 @@ function brand(html, name) {
   const trust = [['كل الأيام', f(hrs[0]) + ' إلى ' + f(hrs[1])], [V.city, ''], ['الدفع في الصالون', 'بدون دفع مسبق'], ['إلغاء مجاني', 'قبل الموعد بـ3 ساعات']].map(x => '<div><b>' + x[0] + '</b>' + x[1] + '</div>').join('');
   html = html.replace('السبت - الخميس: 10 صباحاً - 10 مساءً. الجمعة: 4 عصراً - 10 مساءً.', 'كل الأيام: ' + f(hrs[0]) + ' إلى ' + f(hrs[1]) + '.');
   html = html.replace(/<div class="trust" id="trust"><\/div>/, '<div class="trust" id="trust">' + trust + '</div>')
-    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + ';window.SVCIMG=' + JSON.stringify(V.svcImg || {}) + ';window.PSRC=' + JSON.stringify(V.source || '') + ';window.I18N_EXTRA=' + JSON.stringify(Object.assign({}, V.en || {}, {'(نموذج تجريبي)': '(demo)'})) + '</script></head>')
+    .replace(/<\/head>/, '<script>window.CATIMG=' + JSON.stringify(V.catImg || {}) + ';window.SVCIMG=' + JSON.stringify(V.svcImg || {}) + ';window.PSRC=' + JSON.stringify(V.source || '') + ';window.I18N_EXTRA=' + JSON.stringify(Object.assign({}, V.en || {})) + '</script></head>')
     .replace('</style>', '</style>').replace('<div class="hero-bg"></div>', '<div class="hero-bg" style="background-image:url(' + (V.hero || '') + ')"></div>');
-  html = html.replace(/صالون أصل الهيبة - جدة \(نموذج تجريبي\)/g, V.name + ' - ' + V.city + ' (نموذج تجريبي)')
+  html = html.replace(/صالون أصل الهيبة - جدة/g, V.name + ' - ' + V.city)
     .replace(/<title>[^<]*<\/title>/, '<title>' + (name === 'index.html' ? V.title : V.name) + '</title>')
     .replace(/(<meta name="description" content=")[^"]*/, '$1' + esc(V.desc))
     .replace(/(<meta property="og:description" content=")[^"]*/, '$1' + esc(V.desc))
     .replace(/(<meta property="og:title" content=")[^"]*/, '$1' + esc(V.name + ' | حجز مواعيد'))
     .replace(/<link rel="canonical"[^>]*>/, url ? '<link rel="canonical" href="' + url + '/">' : '')
-    .replace(/"@type":"BarberShop","name":"[^"]*","address":\{"@type":"PostalAddress","addressLocality":"[^"]*"/, '"@type":"' + V.schema + '","name":"' + V.name + ' (نموذج تجريبي)","address":{"@type":"PostalAddress","addressLocality":"' + V.city + '"')
+    .replace(/"@type":"BarberShop","name":"[^"]*","address":\{"@type":"PostalAddress","addressLocality":"[^"]*"/, '"@type":"' + V.schema + '","name":"' + V.name + '","address":{"@type":"PostalAddress","addressLocality":"' + V.city + '"')
     .replace(/<p>جدة · حلاقة رجالية[^<]*<\/p>/, '<p>' + V.tagline + '</p>')
     .replace(/<h1>صالون أصل الهيبة<\/h1>/, '<h1>' + V.name + '</h1>')
     .replace(/صالون أصل الهيبة/g, V.name)
@@ -344,12 +344,12 @@ const server = http.createServer(async (req, res) => {
         if (String(e).includes('UNIQUE')) return send(res, 409, { error: 'المعاد اتحجز للتو، اختر معاد تاني' });
         throw e;
       }
-      fakeSms(phone, `تم تأكيد حجزك في ${SALON} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. للإلغاء: /cancel (رسالة تجريبية محاكاة)`);
+      fakeSms(phone, `تم تأكيد حجزك في ${SALON} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. للإلغاء: /cancel`);
       const waNum = getSetting('whatsapp_number');
       const waText = encodeURIComponent(`حجز جديد: ${s.name} مع ${br.name} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${ref}. الاسم: ${name}`);
       return send(res, 201, { ref, service: s.name, barber: br.name, date: b.date, time: b.time, price: finalPrice, listPrice: s.price, discountCode: usedCode,
         whatsappUrl: waNum ? `https://wa.me/${waNum}?text=${waText}` : null,
-        sms: { simulated: true, note: 'رسالة تأكيد محاكاة (لا يوجد إرسال حقيقي في النسخة التجريبية)' } });
+        sms: { simulated: true, note: 'رسالة تأكيد محاكاة (لا يوجد إرسال فعلي)' } });
     }
     if (u.pathname === '/api/waitlist' && req.method === 'POST') {
       const b = await readBody(req);
@@ -362,7 +362,7 @@ const server = http.createServer(async (req, res) => {
       if (b.date < todayLocal() || b.date > addDays(todayLocal(), 6)) return send(res, 400, { error: 'خلال 7 أيام فقط' });
       if (!rateOk(ip)) return send(res, 429, { error: 'كثرة محاولات، جرب بعد ساعة' });
       db.prepare('INSERT INTO waitlist(date,name,phone) VALUES (?,?,?)').run(b.date, name, phone);
-      return send(res, 201, { ok: true, note: 'لو اتاح معاد هنوصلك برسالة (محاكاة في النسخة التجريبية)' });
+      return send(res, 201, { ok: true, note: 'لو اتاح معاد هنوصلك برسالة' });
     }
     const mBook = u.pathname.match(/^\/api\/booking\/([A-Z]{2}-\d{4})$/);
     if (mBook && req.method === 'GET') {
@@ -391,10 +391,10 @@ const server = http.createServer(async (req, res) => {
       if (!phone || phone !== bk.phone) return send(res, 403, { error: 'رقم الجوال غير مطابق للحجز' });
       if (bk.status === 'canceled') return send(res, 200, { ok: true, already: true });
       db.prepare("UPDATE bookings SET status='canceled' WHERE ref=?").run(bk.ref);
-      fakeSms(bk.phone, `تم إلغاء حجزك ${bk.ref} في ${SALON} (رسالة تجريبية محاكاة)`);
+      fakeSms(bk.phone, `تم إلغاء حجزك ${bk.ref} في ${SALON}`);
       const wl = db.prepare("SELECT * FROM waitlist WHERE date=? AND status='waiting'").all(bk.date);
       for (const w of wl) {
-        fakeSms(w.phone, `اتاح معاد يوم ${bk.date} في ${SALON}، احجز قبل ما يتاخد (رسالة تجريبية محاكاة)`);
+        fakeSms(w.phone, `اتاح معاد يوم ${bk.date} في ${SALON}، احجز قبل ما يتاخد`);
         db.prepare("UPDATE waitlist SET status='notified' WHERE id=?").run(w.id);
       }
       return send(res, 200, { ok: true, sms: { simulated: true }, waitlistNotified: wl.length });

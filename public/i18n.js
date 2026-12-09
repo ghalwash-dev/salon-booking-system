@@ -1,7 +1,6 @@
 // Arabic/English switch. Arabic is the source text; English is applied by dictionary substitution.
 (function () {
   var BASE = {
-    'عرض توضيحي': 'Demo',
     'اختر خدمتك': 'Choose a service', 'خدماتنا': 'Our services', 'ابحث عن خدمة...': 'Search services...', 'بحث عن خدمة': 'Search services',
     'الكل': 'All', 'احجز موعدك الآن': 'Book now', 'احجز موعدك': 'Book your appointment', 'متابعة': 'Continue', 'تغيير': 'Change',
     'الخدمة': 'Service', 'خدمات': 'services', 'دقيقة': 'min', 'ريال': 'SAR', 'اليوم': 'Today',  'الساعة': 'at',
@@ -11,7 +10,7 @@
     'بياناتك': 'Your details', 'الاسم الكريم': 'Your name', 'الاسم': 'Name', 'كود خصم (اختياري)': 'Discount code (optional)', 'تطبيق': 'Apply',
     'رقم الجوال السعودي (05xxxxxxxx)': 'Saudi mobile number (05xxxxxxxx)', 'رقم الجوال (05xxxxxxxx)': 'Mobile number (05xxxxxxxx)', 'رقم الجوال': 'Mobile number', 'رقم الحجز': 'Booking number',
     'تأكيد الحجز': 'Confirm booking', 'تم تأكيد حجزك': 'Your booking is confirmed', 'حجز موعد جديد': 'Book another appointment', 'أضف الموعد إلى التقويم': 'Add to calendar',
-    'رسالة تأكيد محاكاة (لا يوجد إرسال حقيقي في النسخة التجريبية)': 'Simulated confirmation (nothing is really sent in the demo)',
+    'رسالة تأكيد محاكاة (لا يوجد إرسال فعلي)': 'Simulated confirmation (nothing is really sent)',
     'للإلغاء استخدم': 'To cancel use', 'صفحة الإلغاء': 'the cancellation page', 'برقم الحجز.': 'with your booking number.',
     'مغلق في هذا اليوم': 'Closed on this day', 'مغلق': 'closed', 'لا توجد مواعيد متبقية في هذا اليوم.': 'No slots left on this day.',
     'انضم لقائمة الانتظار': 'Join the waitlist', 'انضم': 'Join', 'لو اتاح معاد هنوصلك برسالة محاكاة': 'we will send a simulated message if a slot opens',
@@ -31,7 +30,7 @@
     'رقم الجوال لازم يكون سعودي صحيح (05xxxxxxxx)': 'Enter a valid Saudi mobile number (05xxxxxxxx)',
     'رقم الجوال غير مطابق للحجز': 'Mobile number does not match the booking', 'كثرة محاولات، جرب بعد ساعة': 'Too many attempts, try in an hour',
     'الأحد': 'Sunday', 'الاثنين': 'Monday', 'الثلاثاء': 'Tuesday', 'الأربعاء': 'Wednesday', 'الخميس': 'Thursday', 'الجمعة': 'Friday', 'السبت': 'Saturday',
-    ' م': ' PM', ' ص': ' AM', 'ريال)': 'SAR)', 'نموذج تجريبي': 'demo', 'أخصائية ١': 'Specialist 1', 'أخصائية ٢': 'Specialist 2', 'أخصائية ٣': 'Specialist 3',
+    ' م': ' PM', ' ص': ' AM', 'ريال)': 'SAR)', 'أخصائية ١': 'Specialist 1', 'أخصائية ٢': 'Specialist 2', 'أخصائية ٣': 'Specialist 3',
     'حلاق ١': 'Barber 1', 'حلاق ٢': 'Barber 2', 'حلاق ٣': 'Barber 3', 'حلاق': 'Barber', 'الأخصائية': 'specialist', 'الحلاق': 'barber',
     'شارك الموعد على واتساب': 'Share this appointment on WhatsApp', 'الأسعار بالريال شاملة الضريبة، مأخوذة من قائمة الأسعار المنشورة لدى': 'Prices in SAR incl. VAT, taken from the published price list of', 'المدد وأوقات العمل تقديرية.': 'Durations and opening hours are estimates.', 'واتساب': 'WhatsApp', 'إنستغرام': 'Instagram', 'موقعنا على الخريطة': 'Our location', 'أرسل الحجز واتساب للصالون': 'Send booking on WhatsApp'
   };
