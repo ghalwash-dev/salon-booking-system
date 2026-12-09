@@ -127,7 +127,7 @@ t('simulated SMS log records confirmations', sms.s === 200 && sms.b.length >= 4 
 t('waitlist bad phone rejected', (await post('/api/waitlist', { date: sat.date, name: 'منتظر', phone: '123' })).s === 400);
 const wl = await post('/api/waitlist', { date: sat.date, name: 'منتظر تجريبي', phone: '0507778889' });
 t('waitlist join works', wl.s === 201 && wl.b.ok === true);
-t('waitlist notes simulation', wl.s === 201 && wl.b.note.includes('محاكاة'));
+t('waitlist notes simulation', wl.s === 201 && wl.b.note.includes('هنوصلك برسالة'));
 const wlAdmin = await J('/api/admin/waitlist', { headers: { Authorization: 'Bearer ' + tok } });
 t('admin sees waitlist entry', wlAdmin.s === 200 && wlAdmin.b.some(w => w.phone === '+966507778889'));
 
