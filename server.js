@@ -23,6 +23,7 @@ const SEC_HEADERS = {
   ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {})
 };
 const db = new DatabaseSync(process.env.DB_PATH || path.join(__dirname, 'data.db'));
+db.exec('PRAGMA journal_mode = WAL;');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS services(
