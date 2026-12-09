@@ -24,7 +24,7 @@ const sat = days.find(d => d.weekday === 6);
 const home = await fetch(BASE + '/'); const html = await home.text();
 t('GET / is HTTP 200', home.status === 200);
 t('page is Arabic RTL', html.includes('dir="rtl"') && html.includes('lang="ar"'));
-t('demo banner visible', html.includes('نسخة تجريبية'));
+t('no banner text in page', !html.includes('نسخة تجريبية'));
 t('SEO: title present', /<title>[^<]*أصل الهيبة[^<]*<\/title>/.test(html));
 t('SEO: meta description', html.includes('name="description"'));
 t('SEO: canonical', html.includes('rel="canonical"'));
