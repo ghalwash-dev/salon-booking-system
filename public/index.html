@@ -20,7 +20,7 @@
 :root{--bg:#0f1113;--card:#1a1d20;--gold:#c9a24b;--txt:#eee;--mut:#9aa0a6}
 *{box-sizing:border-box;margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif}
 body{background:var(--bg);color:var(--txt);line-height:1.7}
-.demo{background:var(--gold);color:#111;text-align:center;font-weight:700;padding:6px;font-size:14px}
+.demo{display:none}
 header{padding:60px 20px;text-align:center;background:linear-gradient(180deg,#15181b,#0f1113)}
 header h1{color:var(--gold);font-size:34px}header p{color:var(--mut);margin-top:8px}
 section{max-width:900px;margin:0 auto;padding:34px 18px}
@@ -98,7 +98,7 @@ header p{color:rgba(255,255,255,.86)!important;margin:12px 0 0!important;max-wid
 <body>
 <div id="basket"></div>
 <div class="cta"><button class="btn" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'})">احجز موعدك الآن</button></div>
-<div class="demo" id="demo-banner">نسخة تجريبية للعرض فقط - الحجوزات والبيانات تجريبية ولا يتم التواصل مع الصالون</div>
+<div class="demo" id="demo-banner" hidden></div>
 <header id="hero">
 <div class="hero-bg"></div><div class="hero-in">
 <h1>صالون أصل الهيبة</h1>

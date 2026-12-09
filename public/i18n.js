@@ -1,7 +1,7 @@
 // Arabic/English switch. Arabic is the source text; English is applied by dictionary substitution.
 (function () {
   var BASE = {
-    'نسخة تجريبية للعرض فقط - الحجوزات والبيانات تجريبية ولا يتم التواصل مع الصالون': 'Demo only. Bookings and data are test data and the salon is not contacted.',
+    'عرض توضيحي': 'Demo',
     'اختر خدمتك': 'Choose a service', 'خدماتنا': 'Our services', 'ابحث عن خدمة...': 'Search services...', 'بحث عن خدمة': 'Search services',
     'الكل': 'All', 'احجز موعدك الآن': 'Book now', 'احجز موعدك': 'Book your appointment', 'متابعة': 'Continue', 'تغيير': 'Change',
     'الخدمة': 'Service', 'خدمات': 'services', 'دقيقة': 'min', 'ريال': 'SAR', 'اليوم': 'Today',  'الساعة': 'at',
