@@ -79,6 +79,8 @@ docker run -p 3000:3000 -v salon-data:/data --env-file .env salon
 cd test
 node functional.mjs   # 104 اختبار وظيفي
 node security.mjs     # 5 اختبارات أمان
-node prod.mjs         # 10 اختبارات وضع الإنتاج
+node prod.mjs         # 11 اختبار وضع الإنتاج
 node shots.mjs / shots3.mjs / shots4.mjs   # لقطات متصفح حقيقية (تحتاج Chrome)
 ```
+
+المجموع: 120 اختبارا آليا (104 وظيفي و5 أمان و11 وضع إنتاج)، وكلها تمر على آخر إصدار.
