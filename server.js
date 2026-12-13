@@ -173,7 +173,15 @@ function newRef() {
     if (!db.prepare('SELECT 1 FROM bookings WHERE ref=?').get(r)) return r;
   }
 }
-function todayLocal() { const d = new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+// Every date and time on the site is wall-clock time in the salon's own timezone,
+// so "now" has to be read in that timezone too (the host itself runs in UTC).
+const SITE_TZ = process.env.SITE_TZ || 'Asia/Riyadh';
+const tzFmt = new Intl.DateTimeFormat('en-CA', { timeZone: SITE_TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function nowLocal() {
+  const p = {}; for (const part of tzFmt.formatToParts(new Date())) p[part.type] = part.value;
+  return { date: p.year + '-' + p.month + '-' + p.day, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+function todayLocal() { return nowLocal().date; }
 function addDays(iso, n) { const d = new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 
 function barberWindow(barberId, weekday) {
@@ -192,10 +200,10 @@ function daySlots(dateISO, serviceId, barberId) {
   if (!win) return { slots: [], closed: true };
   const brks = barberId ? barberBreaks(barberId, wd) : [];
   const dur = serviceId ? (db.prepare('SELECT duration_min FROM services WHERE id=?').get(serviceId)||{duration_min:30}).duration_min : 30;
-  const now = new Date(); const isToday = dateISO === todayLocal();
+  const now = nowLocal(); const isToday = dateISO === now.date;
   const slots = [];
   for (let m = win.open; m + dur <= win.close; m += SLOT) {
-    if (isToday && m <= now.getHours()*60 + now.getMinutes()) continue; // past times not bookable
+    if (isToday && m <= now.min) continue; // past times are never offered
     if (brks.some(b => m < b.e && m + dur > b.s)) continue; // break overlap
     slots.push(toHM(m));
   }
@@ -309,6 +317,7 @@ const server = http.createServer(async (req, res) => {
       const date = u.searchParams.get('date'); const barberId = Number(u.searchParams.get('barberId'));
       const serviceId = Number(u.searchParams.get('serviceId')) || null;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date||'') || isNaN(new Date(date+'T00:00:00'))) return send(res, 400, { error: 'date' });
+      if (date < todayLocal()) return send(res, 200, { closed: true, past: true, slots: [] });
       if (!db.prepare('SELECT 1 FROM barbers WHERE id=? AND active=1').get(barberId)) return send(res, 400, { error: 'barber' });
       const { slots, closed } = daySlots(date, serviceId, barberId);
       if (closed) return send(res, 200, { closed: true, slots: [] });
@@ -326,7 +335,10 @@ const server = http.createServer(async (req, res) => {
       const br = db.prepare('SELECT * FROM barbers WHERE id=? AND active=1').get(Number(b.barberId));
       if (!s || !br) return send(res, 400, { error: 'خدمة أو حلاق غير صالح' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date||'') || isNaN(new Date(b.date+'T00:00:00')) || !/^\d{2}:\d{2}$/.test(b.time||'')) return send(res, 400, { error: 'تاريخ أو وقت غير صالح' });
-      if (b.date < todayLocal() || b.date > addDays(todayLocal(), 6)) return send(res, 400, { error: 'الحجز متاح خلال 7 أيام فقط' });
+      const now = nowLocal();
+      if (b.date < now.date) return send(res, 400, { error: 'التاريخ ده عدّى، اختار يوم من النهاردة أو بعده' });
+      if (b.date > addDays(now.date, 6)) return send(res, 400, { error: 'الحجز متاح خلال 7 أيام فقط' });
+      if (b.date === now.date && toMin(b.time) <= now.min) return send(res, 400, { error: 'الوقت ده عدّى، اختار معاد تاني' });
       const { slots, closed } = daySlots(b.date, s.id, br.id);
       if (closed || !slots.includes(b.time)) return send(res, 400, { error: 'المعاد غير متاح' });
       if (!rateOk(ip)) return send(res, 429, { error: 'كثرة محاولات، جرب بعد ساعة' });
@@ -359,7 +371,8 @@ const server = http.createServer(async (req, res) => {
       const name = String(b.name||'').trim();
       if (name.length < 2 || name.length > 60) return send(res, 400, { error: 'الاسم غير صالح' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date||'') || isNaN(new Date(b.date+'T00:00:00'))) return send(res, 400, { error: 'تاريخ غير صالح' });
-      if (b.date < todayLocal() || b.date > addDays(todayLocal(), 6)) return send(res, 400, { error: 'خلال 7 أيام فقط' });
+      if (b.date < todayLocal()) return send(res, 400, { error: 'التاريخ ده عدّى، اختار يوم من النهاردة أو بعده' });
+      if (b.date > addDays(todayLocal(), 6)) return send(res, 400, { error: 'خلال 7 أيام فقط' });
       if (!rateOk(ip)) return send(res, 429, { error: 'كثرة محاولات، جرب بعد ساعة' });
       db.prepare('INSERT INTO waitlist(date,name,phone) VALUES (?,?,?)').run(b.date, name, phone);
       return send(res, 201, { ok: true, note: 'لو اتاح معاد هنوصلك برسالة' });
